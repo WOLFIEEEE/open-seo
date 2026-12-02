@@ -30,18 +30,18 @@ branch. It builds `:<branch-name>` and is never deployed.
 
 ## Where things live
 
-| What you want to change | File |
-| --- | --- |
-| Name in the sidebar | `src/client/components/Sidebar.tsx` (the `OpenSEO` link text, ~line 158) |
-| Name in the top bar | `src/client/layout/AppShell.tsx` (~line 151) |
-| Browser tab title | `src/routes/__root.tsx` (`title: "OpenSEO"`, ~line 45) |
-| Logo on the sign-in page | `src/public/transparent-logo.png` (replace the file, same name) |
-| Favicons / app icons | `src/public/favicon*.png`, `favicon.ico`, `apple-touch-icon.png`, `android-chrome-*.png` |
-| Installed-app name and colour | `src/public/site.webmanifest` |
-| Main accent (buttons, links) | `src/client/styles/optic.css` (`--o-accent`, ~line 125; light and dark values) |
-| Base colours (background, text, sidebar) | `src/client/styles/app.css` (`--background`, `--primary`, `--sidebar*`, from ~line 81) |
-| Sidebar menu items | `src/client/components/Sidebar.tsx` |
-| Pages | `src/routes/` (one file per page) |
+| What you want to change                  | File                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Name in the sidebar                      | `src/client/components/Sidebar.tsx` (the `OpenSEO` link text, ~line 158)                 |
+| Name in the top bar                      | `src/client/layout/AppShell.tsx` (~line 151)                                             |
+| Browser tab title                        | `src/routes/__root.tsx` (`title: "OpenSEO"`, ~line 45)                                   |
+| Logo on the sign-in page                 | `src/public/transparent-logo.png` (replace the file, same name)                          |
+| Favicons / app icons                     | `src/public/favicon*.png`, `favicon.ico`, `apple-touch-icon.png`, `android-chrome-*.png` |
+| Installed-app name and colour            | `src/public/site.webmanifest`                                                            |
+| Main accent (buttons, links)             | `src/client/styles/optic.css` (`--o-accent`, ~line 125; light and dark values)           |
+| Base colours (background, text, sidebar) | `src/client/styles/app.css` (`--background`, `--primary`, `--sidebar*`, from ~line 81)   |
+| Sidebar menu items                       | `src/client/components/Sidebar.tsx`                                                      |
+| Pages                                    | `src/routes/` (one file per page)                                                        |
 
 ## Keeping up with OpenSEO updates
 
