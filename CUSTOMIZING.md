@@ -66,6 +66,18 @@ revert the commit and push (`git revert <commit> && git push origin main`),
 and the server redeploys the previous code. Database migrations from newer
 OpenSEO versions are not undone by a rollback.
 
+## Settings in Coolify (OpenSEO → Environment Variables)
+
+| Variable                     | What it does                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `DATAFORSEO_MONTHLY_CAP_USD` | Pauses paid DataForSEO calls once this month's spend reaches it (set to `20`).             |
+| `RESEND_API_KEY`             | Resend key for the alert and digest emails.                                                |
+| `ALERT_EMAIL_TO`             | Who gets the emails (comma-separate several).                                              |
+| `ALERT_EMAIL_FROM`           | Sender; must be on a domain verified in Resend (set to `Rankora <alerts@a11yhelper.com>`). |
+
+After changing one, click **Restart** in Coolify. Emails run daily at 08:00 UTC (traffic-drop
+alerts) and Mondays (weekly digest); **Email digest** on the All sites page sends one now.
+
 ## On the server (for reference)
 
 - Coolify service: project **OpenSEO**, image set by the `OPENSEO_IMAGE`
