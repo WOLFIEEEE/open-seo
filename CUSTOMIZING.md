@@ -4,6 +4,10 @@ This is our fork of [every-app/open-seo](https://github.com/every-app/open-seo)
 (MIT licensed). It runs at **https://seo.accessibility.build** on our Coolify
 server. Keep the `LICENSE` file; everything else is ours to change.
 
+We never send anything back to OpenSEO: no pull requests, issues or pushes to
+`every-app/open-seo`. See [FORK.md](FORK.md) for the rules and the guard that
+enforces them.
+
 ## How a change goes live
 
 ```

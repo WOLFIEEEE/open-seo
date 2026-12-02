@@ -40,6 +40,9 @@ dist/
 .claude/*
 !.claude/skills/
 !.claude/CLAUDE.md
+# Our fork: the guard that keeps us from writing to every-app (FORK.md)
+!.claude/settings.json
+!.claude/hooks/
 
 # Alchemy local state + bundle artifacts (SaaS deploys)
 .alchemy/
