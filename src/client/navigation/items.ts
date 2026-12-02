@@ -7,6 +7,7 @@ import {
   FileTextIcon,
   GlobeIcon,
   SquaresFourIcon,
+  StackIcon,
   LinkIcon,
   MapPinIcon,
   ChatCenteredIcon,
@@ -101,6 +102,14 @@ const aiNavItem = linkOptions({
   icon: TerminalWindowIcon,
 });
 
+// Every project combined (our fork): sits under Overview beside the project
+// dashboard.
+const allSitesNavItem = linkOptions({
+  to: "/sites" as const,
+  label: "All sites",
+  icon: StackIcon,
+});
+
 // Shown only when no project is selected; with a project, Agent setup lives in
 // the "AI Tools" group below.
 export const connectNavGroup = {
@@ -128,7 +137,7 @@ export function getProjectNavGroups(projectId: string) {
   return [
     {
       label: "Overview",
-      items: [byPath("/p/$projectId")],
+      items: [byPath("/p/$projectId"), allSitesNavItem],
     },
     {
       label: "Research",
