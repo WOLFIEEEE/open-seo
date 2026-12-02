@@ -79,7 +79,10 @@ export function AllSitesPage() {
   const [dateRange, setDateRange] =
     useState<SearchPerformanceDateRange>("last_28_days");
   const projectsQuery = useQuery(projectsQueryOptions());
-  const projects = projectsQuery.data ?? [];
+  // Projects without a website (like an empty "Default") aren't sites.
+  const projects = (projectsQuery.data ?? []).filter(
+    (project) => project.domain,
+  );
 
   const searchQueries = useQueries({
     queries: projects.map((project) => ({
@@ -124,7 +127,7 @@ export function AllSitesPage() {
         head={
           <PageHead
             title="All sites"
-            description={`${projects.length} sites combined. Google Search covers the last ${rangeLabel}; organic traffic covers the last 28 days.`}
+            description={`${projects.length} sites combined. Google Search: last ${rangeLabel}. Organic traffic: last 28 days.`}
             actions={
               <Seg
                 label="Date range"

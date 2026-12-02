@@ -25,11 +25,12 @@ export const SITE_COLUMNS: GridColumn<SiteRow>[] = [
     header: "Site",
     width: "minmax(180px, 1.4fr)",
     cell: ({ project }) => (
-      <span className="o-ws-domain">
+      <span className="flex min-w-0 items-center gap-2">
         <DomainIcon domain={project.domain} name={project.name} />
         <Link
           to="/p/$projectId"
           params={{ projectId: project.id }}
+          className="truncate"
           onClick={(event) => event.stopPropagation()}
         >
           {project.name}
@@ -111,7 +112,11 @@ export const SITE_COLUMNS: GridColumn<SiteRow>[] = [
     align: "end",
     hideBelow: 760,
     cell: (row) =>
-      trafficCell(row, (report) => orDash(report.totals.activeUsers)),
+      trafficCell(
+        row,
+        (report) => orDash(report.totals.activeUsers),
+        <span className="o-nil">–</span>,
+      ),
   },
 ];
 
@@ -128,11 +133,12 @@ function searchCell(
 function trafficCell(
   row: SiteRow,
   render: (report: ConnectedTraffic) => ReactNode,
+  notConnected: ReactNode = <ConnectLink projectId={row.project.id} />,
 ) {
   if (row.traffic.isError) return <span className="o-nil">Error</span>;
   if (!row.traffic.data) return <span className="o-nil">…</span>;
   const report = connectedTraffic(row);
-  return report ? render(report) : <ConnectLink projectId={row.project.id} />;
+  return report ? render(report) : notConnected;
 }
 
 function ConnectLink({ projectId }: { projectId: string }) {
