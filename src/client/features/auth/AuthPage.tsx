@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { APP_NAME } from "@/shared/brand";
 import { z } from "zod";
 import { Btn } from "@/client/components/optic";
 import { OpticFinish } from "@/client/features/optic/OpticFinish";
@@ -198,7 +199,7 @@ export function AuthPageCard({
       <div className="o-auth-head">
         <img
           src="/transparent-logo.png"
-          alt="OpenSEO"
+          alt={APP_NAME}
           className="o-auth-logo"
         />
         <h1 className="o-auth-title">{title}</h1>

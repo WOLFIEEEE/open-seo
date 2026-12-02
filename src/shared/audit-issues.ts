@@ -194,6 +194,38 @@ export const AUDIT_ISSUE_TYPES = {
     howToFix:
       'Add descriptive alt text to meaningful images; use an empty alt (alt="") only for purely decorative ones.',
   },
+  // Our fork: accessibility checks (WCAG 2.2).
+  "missing-html-lang": {
+    severity: "warning",
+    title: "Page language not set",
+    explanation:
+      "The <html> element has no lang attribute, so screen readers can't pick the right pronunciation and search engines get a weaker language signal (WCAG 3.1.1).",
+    howToFix:
+      'Add the page\'s language to the html tag, for example <html lang="en">.',
+  },
+  "unlabeled-form-fields": {
+    severity: "warning",
+    title: "Form fields without labels",
+    explanation:
+      "One or more inputs, selects or text areas have no label, so screen reader users can't tell what to enter. A placeholder is not a label (WCAG 1.3.1, 4.1.2).",
+    howToFix:
+      'Give each field a visible <label for="id">, or wrap it in a label. Use aria-label only when a visible label isn\'t possible.',
+  },
+  "empty-links": {
+    severity: "warning",
+    title: "Links without text",
+    explanation:
+      'One or more links have no text, aria-label or image alt, so screen readers announce just "link" and search engines get no anchor text (WCAG 2.4.4).',
+    howToFix:
+      "Add visible link text, or alt text on the linked image, or an aria-label on icon-only links.",
+  },
+  "empty-buttons": {
+    severity: "warning",
+    title: "Buttons without text",
+    explanation:
+      "One or more buttons have no text, aria-label or image alt, so screen reader users can't tell what they do (WCAG 4.1.2).",
+    howToFix: "Add visible button text, or an aria-label on icon-only buttons.",
+  },
   "orphan-page": {
     severity: "warning",
     title: "Orphan page",

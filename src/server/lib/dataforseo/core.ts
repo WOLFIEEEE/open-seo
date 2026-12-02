@@ -10,6 +10,10 @@ import {
   type DataforseoResponseLike,
   type DataforseoTaskLike,
 } from "@/server/lib/dataforseo/envelope";
+import {
+  assertUnderDataforseoCap,
+  recordDataforseoSpend,
+} from "@/server/features/all-sites/dataforseoSpend";
 
 const API_BASE = "https://api.dataforseo.com";
 const MAX_DATAFORSEO_ERROR_PAYLOAD_LENGTH = 1600;
@@ -238,6 +242,10 @@ async function requestDataforseo<TTask extends DataforseoTaskLike>(
   body: unknown,
   options: DataforseoRequestOptions,
 ): Promise<DataforseoResponseLike<TTask> | null> {
+  // Our fork: paid calls are POSTs; GETs (task_get, appendix) are free, and
+  // the sandbox host never bills.
+  const billed = method === "POST" && !options.baseUrl;
+  if (billed) await assertUnderDataforseoCap();
   const doFetch = createAuthenticatedFetch(
     options.classify,
     options.maxServerErrorRetries,
@@ -264,6 +272,7 @@ async function requestDataforseo<TTask extends DataforseoTaskLike>(
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the task type is the caller's claim about the payload; billing metadata and item fields are validated downstream (envelope.ts + section Zod schemas)
   const parsed = JSON.parse(text) as DataforseoResponseLike<TTask>;
   warnIfUpstreamResponseFailed(parsed, path);
+  if (billed) await recordDataforseoSpend(parsed.cost);
   return parsed;
 }
 
@@ -291,11 +300,12 @@ export function dataforseoPost<
  * gates its multi-MB body reads behind a parse lock in the audit worker, and
  * passes its own `signal` so the timeout can be cleared once headers arrive.
  */
-export function dataforseoPostResponse(
+export async function dataforseoPostResponse(
   path: string,
   tasks: unknown[],
   options: DataforseoRequestOptions & { signal?: AbortSignal } = {},
 ): Promise<Response> {
+  await assertUnderDataforseoCap();
   const doFetch = createAuthenticatedFetch(
     options.classify,
     options.maxServerErrorRetries,

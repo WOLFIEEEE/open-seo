@@ -280,6 +280,10 @@ export { SamChatAgent } from "./server/features/sam/SamChatAgent";
 // Daily OAuth KV garbage collection; must match a trigger in wrangler.jsonc.
 const MCP_OAUTH_PURGE_CRON = "17 3 * * *";
 
+// Our fork: daily traffic-drop alerts, plus the weekly digest on Mondays
+// (08:00 UTC). Must match a trigger in wrangler.standalone.json.
+const ALL_SITES_REPORT_CRON = "0 8 * * *";
+
 export default {
   fetch,
   async scheduled(
@@ -336,6 +340,25 @@ export default {
           console.log("[account-deletion] daily run", result);
         } catch (err) {
           console.error("[cron] Account deletion run failed:", err);
+        }
+      }
+      return;
+    }
+    if (controller.cron === ALL_SITES_REPORT_CRON) {
+      const { runTrafficDropAlerts, sendWeeklyDigest } =
+        await import("@/server/features/all-sites/digest");
+      try {
+        const result = await withPgClient(() => runTrafficDropAlerts());
+        console.log("[all-sites] traffic-drop alerts", result);
+      } catch (err) {
+        console.error("[cron] all-sites alerts failed:", err);
+      }
+      if (new Date().getUTCDay() === 1) {
+        try {
+          const result = await withPgClient(() => sendWeeklyDigest());
+          console.log("[all-sites] weekly digest", result);
+        } catch (err) {
+          console.error("[cron] all-sites digest failed:", err);
         }
       }
       return;

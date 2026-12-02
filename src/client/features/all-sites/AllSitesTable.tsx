@@ -118,6 +118,54 @@ export const SITE_COLUMNS: GridColumn<SiteRow>[] = [
         <span className="o-nil">–</span>,
       ),
   },
+  {
+    id: "audit",
+    header: "Audit issues",
+    help: "Critical and warning issues in the latest site audit.",
+    width: "110px",
+    align: "end",
+    hideBelow: 900,
+    cell: (row) => {
+      if (!row.audit.data) return <span className="o-nil">…</span>;
+      const audit = row.audit.data.audit;
+      if (!audit) return <span className="o-nil">No audit</span>;
+      const serious = audit.topIssues.filter(
+        (issue) => issue.severity !== "info",
+      );
+      const critical = serious
+        .filter((issue) => issue.severity === "critical")
+        .reduce((total, issue) => total + issue.count, 0);
+      const total = serious.reduce((sum, issue) => sum + issue.count, 0);
+      return (
+        <Link
+          to="/p/$projectId/audit"
+          params={{ projectId: row.project.id }}
+          search={{}}
+          onClick={(event) => event.stopPropagation()}
+        >
+          {critical > 0 ? `${total} · ${critical} critical` : total}
+        </Link>
+      );
+    },
+  },
+  {
+    id: "ai",
+    header: "AI mentions",
+    help: "Share of tracked AI answers that mention the site, last 28 days.",
+    width: "100px",
+    align: "end",
+    hideBelow: 1000,
+    cell: (row) => {
+      if (row.ai.isError) return <span className="o-nil">–</span>;
+      if (!row.ai.data) return <span className="o-nil">…</span>;
+      const rate = row.ai.data.mentions.current;
+      return rate === null ? (
+        <span className="o-nil">Not tracked</span>
+      ) : (
+        `${rate}%`
+      );
+    },
+  },
 ];
 
 function searchCell(

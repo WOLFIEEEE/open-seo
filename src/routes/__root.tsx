@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { APP_NAME } from "@/shared/brand";
 import {
   ClientOnly,
   HeadContent,
@@ -42,7 +43,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
-        title: "OpenSEO",
+        title: APP_NAME,
       },
       {
         charSet: "utf-8",

@@ -302,6 +302,7 @@ export async function crawlPage(
       links: analysis.links,
       hasStructuredData: analysis.hasStructuredData,
       hreflangTags: analysis.hreflangTags,
+      accessibility: analysis.accessibility,
       isIndexable,
       responseTimeMs,
       crawlDepth,

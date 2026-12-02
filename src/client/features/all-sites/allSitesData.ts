@@ -3,6 +3,8 @@ import type { ProjectSummary } from "@/client/features/projects/types";
 import { formatCount } from "@/client/features/search-performance/SearchPerformanceColumns";
 import type { getSearchPerformanceReport } from "@/serverFunctions/searchPerformance";
 import type { getGa4DashboardReport } from "@/serverFunctions/ga4";
+import type { getDashboardOverview } from "@/serverFunctions/dashboard";
+import type { getAiVisibilityTrend } from "@/serverFunctions/ai-visibility";
 
 export type SearchReport = Awaited<
   ReturnType<typeof getSearchPerformanceReport>
@@ -16,6 +18,8 @@ export type SiteRow = {
   project: ProjectSummary;
   search: UseQueryResult<SearchReport>;
   traffic: UseQueryResult<TrafficReport>;
+  audit: UseQueryResult<Awaited<ReturnType<typeof getDashboardOverview>>>;
+  ai: UseQueryResult<Awaited<ReturnType<typeof getAiVisibilityTrend>>>;
 };
 
 export function connectedSearch(row: SiteRow) {

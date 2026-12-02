@@ -58,6 +58,11 @@ const allowed = [
   "GOOGLE_CLIENT_SECRET",
   "GOOGLE_MAPS_API_KEY",
   "CRAWLER_ACCESS_SECRET",
+  // Our fork: All sites emails and the DataForSEO monthly cap.
+  "RESEND_API_KEY",
+  "ALERT_EMAIL_TO",
+  "ALERT_EMAIL_FROM",
+  "DATAFORSEO_MONTHLY_CAP_USD",
 ];
 config.vars = {
   ...secrets,

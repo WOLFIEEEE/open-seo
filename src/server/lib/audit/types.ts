@@ -62,6 +62,19 @@ export interface PageLink {
 }
 
 /** Data extracted from a single page's HTML. */
+/** Our fork: accessibility signals for the a11y checks. Transient, not persisted. */
+export interface PageAccessibility {
+  /** True when the document has an <html> tag (fragments don't). */
+  hasHtmlTag: boolean;
+  htmlLang: string | null;
+  /** Form fields with no label, aria-label, aria-labelledby or title. */
+  unlabeledFields: number;
+  /** Links with no text, aria-label, title or image alt to name them. */
+  emptyLinks: number;
+  /** Buttons with no text, aria-label, title or image alt to name them. */
+  emptyButtons: number;
+}
+
 export interface PageAnalysis {
   url: string;
   statusCode: number;
@@ -98,6 +111,7 @@ export interface PageAnalysis {
 
   // Hreflang
   hreflangTags: string[];
+  accessibility?: PageAccessibility;
 }
 
 /** Lighthouse result for a single URL+strategy. */
@@ -173,6 +187,7 @@ export interface CrawledPageResult {
   links: PageLink[];
   hasStructuredData: boolean;
   hreflangTags: string[];
+  accessibility?: PageAccessibility;
   isIndexable: boolean;
   responseTimeMs: number;
   /** null = not reached via links (e.g. sitemap-seeded). */

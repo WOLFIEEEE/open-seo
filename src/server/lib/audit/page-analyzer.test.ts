@@ -121,7 +121,11 @@ const PAGE_URL = "https://example.com/blog/post";
 function expectParity(html: string) {
   const streamed = analyzeHtml(html, PAGE_URL, 200, 0);
   const reference = analyzeHtmlWithCheerio(html, PAGE_URL);
-  const { javascriptShell: _javascriptShell, ...existingAnalysis } = streamed;
+  const {
+    javascriptShell: _javascriptShell,
+    accessibility: _accessibility,
+    ...existingAnalysis
+  } = streamed;
   expect(existingAnalysis).toEqual(reference);
 }
 
@@ -320,4 +324,33 @@ describe("JavaScript app-shell detection", () => {
       expect(analyzeHtml(html, PAGE_URL, 200, 0).javascriptShell).toBe(false);
     },
   );
+});
+
+describe("analyzeHtml accessibility signals", () => {
+  it("counts unnamed links, buttons and unlabeled fields", () => {
+    const { accessibility } = analyzeHtml(
+      `<html><body>
+        <a href="/a"></a>
+        <a href="/b"><img src="x.png" alt="Home"></a>
+        <a href="/c" aria-label="Close"><svg></svg></a>
+        <button></button>
+        <button>Save</button>
+        <label for="email">Email</label><input id="email">
+        <label>Name <input name="name"></label>
+        <input placeholder="Search">
+        <input type="hidden" name="token">
+        <select></select>
+      </body></html>`,
+      PAGE_URL,
+      200,
+      0,
+    );
+    expect(accessibility).toEqual({
+      hasHtmlTag: true,
+      htmlLang: null,
+      unlabeledFields: 2,
+      emptyLinks: 1,
+      emptyButtons: 1,
+    });
+  });
 });

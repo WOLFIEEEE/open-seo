@@ -65,6 +65,11 @@ declare namespace Cloudflare {
     // Encrypts saved Shopify crawler signatures. Kept separate from
     // BETTER_AUTH_SECRET so the audit worker never holds the auth secret.
     CRAWLER_ACCESS_SECRET?: string;
+    // Our fork: All sites emails (Resend) and the DataForSEO monthly cap.
+    RESEND_API_KEY?: string;
+    ALERT_EMAIL_TO?: string;
+    ALERT_EMAIL_FROM?: string;
+    DATAFORSEO_MONTHLY_CAP_USD?: string;
     // Private Ed25519 JWK that signs site audit requests (Web Bot Auth). Hosted
     // only; unset sends unsigned requests.
     WEB_BOT_AUTH_JWK?: string;

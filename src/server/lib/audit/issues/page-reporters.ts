@@ -177,6 +177,19 @@ export function runPageReporters(page: CrawledPageResult): DetectedIssue[] {
     });
   }
 
+  // Accessibility (our fork)
+  const a11y = page.accessibility;
+  if (a11y) {
+    if (a11y.hasHtmlTag && !a11y.htmlLang) report("missing-html-lang");
+    if (a11y.unlabeledFields > 0) {
+      report("unlabeled-form-fields", { count: a11y.unlabeledFields });
+    }
+    if (a11y.emptyLinks > 0) report("empty-links", { count: a11y.emptyLinks });
+    if (a11y.emptyButtons > 0) {
+      report("empty-buttons", { count: a11y.emptyButtons });
+    }
+  }
+
   // Structure
   if (page.isIndexable && page.links.length === 0) {
     report("no-outgoing-links");

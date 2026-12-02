@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import {
   DataGrid,
   PageFrame,
@@ -18,11 +17,8 @@ import {
   GoogleAnalyticsLogo,
   GoogleSearchConsoleLogo,
 } from "@/client/features/integrations/GoogleProductLogos";
-import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { DashPanel, Delta, Stat } from "@/client/features/dashboard/parts";
 import { Legend, TrendLines } from "@/client/features/dashboard/TrendLines";
-import { getSearchPerformanceReport } from "@/serverFunctions/searchPerformance";
-import { getGa4DashboardReport } from "@/serverFunctions/ga4";
 import type { SearchPerformanceDateRange } from "@/types/schemas/search-performance";
 import {
   type ConnectedSearch,
@@ -31,13 +27,17 @@ import {
   connectedTraffic,
   orDash,
   round1,
-  type SiteRow,
   sum,
   sumByDate,
   sumNullable,
   weightedPosition,
 } from "./allSitesData";
 import { SITE_COLUMNS } from "./AllSitesTable";
+import { AllSitesAiSummary } from "./AllSitesAiSummary";
+import { AllSitesOverlap } from "./AllSitesOverlap";
+import { AllSitesQuickWins } from "./AllSitesQuickWins";
+import { AllSitesSpend } from "./AllSitesSpend";
+import { useAllSitesRows } from "./useAllSitesRows";
 
 const RANGES: { value: SearchPerformanceDateRange; label: string }[] = [
   { value: "last_7_days", label: "7 days" },
@@ -78,47 +78,11 @@ export function AllSitesPage() {
   const navigate = useNavigate();
   const [dateRange, setDateRange] =
     useState<SearchPerformanceDateRange>("last_28_days");
-  const projectsQuery = useQuery(projectsQueryOptions());
-  // Projects without a website (like an empty "Default") aren't sites.
-  const projects = (projectsQuery.data ?? []).filter(
-    (project) => project.domain,
-  );
-
-  const searchQueries = useQueries({
-    queries: projects.map((project) => ({
-      queryKey: ["allSitesGscReport", project.id, dateRange],
-      queryFn: () =>
-        getSearchPerformanceReport({
-          data: { projectId: project.id, dateRange },
-        }),
-      staleTime: 10 * 60_000,
-      placeholderData: keepPreviousData,
-    })),
-  });
-  const trafficQueries = useQueries({
-    queries: projects.map((project) => ({
-      // Same key as the project dashboard's card, so they share the cache.
-      queryKey: ["dashboardGa4Report", project.id],
-      queryFn: () => getGa4DashboardReport({ data: { projectId: project.id } }),
-      staleTime: 10 * 60_000,
-    })),
-  });
-
-  const rows: SiteRow[] = projects.map((project, index) => ({
-    project,
-    search: searchQueries[index],
-    traffic: trafficQueries[index],
-  }));
-  rows.sort(
-    (a, b) =>
-      (connectedSearch(b)?.totals.clicks ?? -1) -
-      (connectedSearch(a)?.totals.clicks ?? -1),
-  );
+  const { projectsQuery, projects, rows, searchLoading, trafficLoading } =
+    useAllSitesRows(dateRange);
 
   const searchReports = rows.flatMap((row) => connectedSearch(row) ?? []);
   const trafficReports = rows.flatMap((row) => connectedTraffic(row) ?? []);
-  const searchLoading = searchQueries.some((query) => query.isPending);
-  const trafficLoading = trafficQueries.some((query) => query.isPending);
   const rangeLabel = RANGES.find((range) => range.value === dateRange)?.label;
 
   return (
@@ -144,6 +108,7 @@ export function AllSitesPage() {
           <SectionMessage tone="bad" title="Couldn't load your projects." />
         ) : (
           <div className="o-dash-grid">
+            <AllSitesAiSummary />
             <CombinedSearch
               reports={searchReports}
               loading={projectsQuery.isPending || searchLoading}
@@ -171,6 +136,9 @@ export function AllSitesPage() {
                 }
               />
             </DashPanel>
+            <AllSitesQuickWins rows={rows} />
+            <AllSitesOverlap />
+            <AllSitesSpend />
           </div>
         )}
       </PageFrame>

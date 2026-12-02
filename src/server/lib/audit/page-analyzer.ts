@@ -107,6 +107,30 @@ function countWords(text: string): number {
   return count;
 }
 
+// Our fork: inputs that need a label (hidden and button-like ones don't).
+const UNLABELED_EXEMPT_INPUT_TYPES = new Set([
+  "hidden",
+  "submit",
+  "button",
+  "reset",
+  "image",
+]);
+
+/** An element whose accessible name we're collecting (a link or a button). */
+interface OpenNamed {
+  tag: "a" | "button";
+  named: boolean;
+  text: string[];
+}
+
+function hasOwnName(attribs: Record<string, string>) {
+  return Boolean(
+    attribs["aria-label"]?.trim() ||
+    attribs["aria-labelledby"]?.trim() ||
+    attribs["title"]?.trim(),
+  );
+}
+
 interface OpenAnchor {
   href: string;
   rel: string;
@@ -145,6 +169,26 @@ export function analyzeHtml(
   let openH1: string[] | null = null;
 
   const images: Array<{ src: string | null; alt: string | null }> = [];
+
+  // Accessibility signals (our fork).
+  let hasHtmlTag = false;
+  let htmlLang: string | null = null;
+  let labelDepth = 0;
+  const labelFor = new Set<string>();
+  const fieldsNeedingLabel: Array<string | null> = [];
+  let unlabeledFields = 0;
+  let emptyLinks = 0;
+  let emptyButtons = 0;
+  const openNamed: OpenNamed[] = [];
+  const closeNamed = (tag: "a" | "button") => {
+    let index = openNamed.length - 1;
+    while (index >= 0 && openNamed[index].tag !== tag) index -= 1;
+    if (index === -1) return;
+    const [item] = openNamed.splice(index, 1);
+    if (item.named || item.text.join("").trim()) return;
+    if (tag === "a") emptyLinks += 1;
+    else emptyButtons += 1;
+  };
   const linksByTarget = new Map<string, PageLink>();
   let openAnchor: OpenAnchor | null = null;
 
@@ -212,6 +256,55 @@ export function analyzeHtml(
     });
   };
 
+  const trackAccessibility = (
+    name: string,
+    attribs: Record<string, string>,
+  ) => {
+    switch (name) {
+      case "html":
+        hasHtmlTag = true;
+        htmlLang = attribs["lang"]?.trim() || null;
+        break;
+      case "label":
+        labelDepth += 1;
+        if (attribs["for"]) labelFor.add(attribs["for"]);
+        break;
+      case "input":
+      case "select":
+      case "textarea": {
+        const type = attribs["type"]?.toLowerCase() ?? "";
+        if (name === "input" && UNLABELED_EXEMPT_INPUT_TYPES.has(type)) break;
+        if (labelDepth > 0 || hasOwnName(attribs)) break;
+        // Labelled later by <label for>, which may come after it.
+        fieldsNeedingLabel.push(attribs["id"] ?? null);
+        break;
+      }
+      case "a":
+        if ("href" in attribs)
+          openNamed.push({
+            tag: "a",
+            named: hasOwnName(attribs),
+            text: [],
+          });
+        break;
+      case "button":
+        openNamed.push({
+          tag: "button",
+          named: hasOwnName(attribs),
+          text: [],
+        });
+        break;
+      case "img":
+        if (attribs["alt"]?.trim())
+          for (const item of openNamed) item.named = true;
+        break;
+      case "svg":
+        if (hasOwnName(attribs))
+          for (const item of openNamed) item.named = true;
+        break;
+    }
+  };
+
   const parser = new Parser(
     {
       onopentag(name, attribs) {
@@ -224,6 +317,7 @@ export function analyzeHtml(
         if (headDepth === 0 && suppressDepth === 0) {
           hasAppRoot ||= APP_ROOT_IDS.has(attribs["id"]) || name === "app-root";
         }
+        if (headDepth === 0) trackAccessibility(name, attribs);
         switch (name) {
           case "title":
             // Ignore <title> inside <svg> — only the document title counts.
@@ -293,6 +387,7 @@ export function analyzeHtml(
         }
         if (openH1) openH1.push(text);
         if (openAnchor) openAnchor.text.push(text);
+        for (const item of openNamed) item.text.push(text);
         addVisibleText(text);
       },
       onclosetag(name) {
@@ -312,6 +407,8 @@ export function analyzeHtml(
         if (name === "head" && headDepth > 0) headDepth -= 1;
         if (name === "body" && bodyDepth > 0) bodyDepth -= 1;
         if (name === "a") closeAnchor();
+        if (name === "a" || name === "button") closeNamed(name);
+        if (name === "label" && labelDepth > 0) labelDepth -= 1;
         if (name === "h1" && openH1) {
           h1s.push(openH1.join("").trim());
           openH1 = null;
@@ -323,6 +420,10 @@ export function analyzeHtml(
   );
   parser.write(html);
   parser.end();
+
+  for (const id of fieldsNeedingLabel) {
+    if (!id || !labelFor.has(id)) unlabeledFields += 1;
+  }
 
   const rawText = (sawBody ? bodyParts : fallbackParts).join("");
   const bodyText = rawText.replace(/\s+/g, " ").trim();
@@ -355,5 +456,12 @@ export function analyzeHtml(
     links: Array.from(linksByTarget.values()),
     hasStructuredData,
     hreflangTags,
+    accessibility: {
+      hasHtmlTag,
+      htmlLang,
+      unlabeledFields,
+      emptyLinks,
+      emptyButtons,
+    },
   };
 }

@@ -327,3 +327,23 @@ describe("findRedirectChainsAndLoops", () => {
     expect(issues[0].issueType).toBe("redirect-loop");
   });
 });
+
+describe("accessibility reporters", () => {
+  it("reports each accessibility problem the page has", () => {
+    const issues = runPageReporters(
+      makePage({
+        accessibility: {
+          hasHtmlTag: true,
+          htmlLang: null,
+          unlabeledFields: 2,
+          emptyLinks: 0,
+          emptyButtons: 1,
+        },
+      }),
+    ).map((issue) => issue.issueType);
+    expect(issues).toContain("missing-html-lang");
+    expect(issues).toContain("unlabeled-form-fields");
+    expect(issues).toContain("empty-buttons");
+    expect(issues).not.toContain("empty-links");
+  });
+});
