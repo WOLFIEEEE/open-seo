@@ -274,6 +274,9 @@ export function analyzeHtml(
       case "textarea": {
         const type = attribs["type"]?.toLowerCase() ?? "";
         if (name === "input" && UNLABELED_EXEMPT_INPUT_TYPES.has(type)) break;
+        // Hidden from assistive tech: the mirror inputs that component
+        // libraries put beside a labelled role="checkbox" button for forms.
+        if (attribs["aria-hidden"] === "true") break;
         if (labelDepth > 0 || hasOwnName(attribs)) break;
         // Labelled later by <label for>, which may come after it.
         fieldsNeedingLabel.push(attribs["id"] ?? null);

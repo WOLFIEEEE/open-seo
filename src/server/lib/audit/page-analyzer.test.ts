@@ -339,6 +339,7 @@ describe("analyzeHtml accessibility signals", () => {
         <label>Name <input name="name"></label>
         <input placeholder="Search">
         <input type="hidden" name="token">
+        <button role="checkbox" aria-label="Done"></button><input type="checkbox" aria-hidden="true" tabindex="-1">
         <select></select>
       </body></html>`,
       PAGE_URL,
