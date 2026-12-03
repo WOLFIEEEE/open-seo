@@ -1,3 +1,4 @@
+import { BacklinksAhrefsNotice } from "@/client/features/ahrefs/AhrefsPageNotices";
 import { useRef, type ReactNode } from "react";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import {
@@ -119,6 +120,10 @@ export function BacklinksLayout({
           />
         }
       >
+        <BacklinksAhrefsNotice
+          projectId={projectId}
+          target={looking ? target : null}
+        />
         {!looking ? (
           <StartPanels
             projectId={projectId}

@@ -31,6 +31,11 @@ import { SiteHealthPanel } from "./SiteHealthPanel";
 import { DashboardLinkActivity } from "./DashboardLinkActivity";
 import { DashboardKeywords } from "./DashboardKeywords";
 import { DashboardBacklinks } from "./DashboardBacklinks";
+import {
+  AhrefsPanel,
+  OWN_SITE_LINKS_IN_AHREFS,
+  ahrefsBacklinksUrl,
+} from "@/client/features/ahrefs/AhrefsNotice";
 import { Ghost } from "./parts";
 
 type Tab = z.infer<typeof dashboardSiteTabSchema>;
@@ -191,10 +196,23 @@ export function DashboardPage({
               onRetry={() => void overviewQuery.refetch()}
             />
             {activation.domain ? (
-              <DashboardLinkActivity
-                projectId={projectId}
-                domain={activation.domain}
-              />
+              OWN_SITE_LINKS_IN_AHREFS ? (
+                <AhrefsPanel
+                  id="links"
+                  title="New backlinks"
+                  href={ahrefsBacklinksUrl(activation.domain)}
+                  label="New backlinks in Ahrefs"
+                >
+                  Ahrefs&rsquo; free tier shows new and lost backlinks for your
+                  own verified site at no cost, so Rankora doesn&rsquo;t pay
+                  DataForSEO for them.
+                </AhrefsPanel>
+              ) : (
+                <DashboardLinkActivity
+                  projectId={projectId}
+                  domain={activation.domain}
+                />
+              )
             ) : null}
           </div>
         </>
@@ -209,7 +227,19 @@ export function DashboardPage({
         </div>
       ) : (
         <div role="tabpanel" aria-label="Backlinks" className="o-dash-view">
-          {activation.domain ? (
+          {activation.domain && OWN_SITE_LINKS_IN_AHREFS ? (
+            <AhrefsPanel
+              id="backlinks-ahrefs"
+              title="Backlinks"
+              href={ahrefsBacklinksUrl(activation.domain)}
+              label="Backlinks in Ahrefs"
+            >
+              Ahrefs&rsquo; free tier lists every backlink to your own verified
+              site, with new and lost links, at no cost. Use Rankora&rsquo;s
+              Backlinks page for competitors, which that free tier can&rsquo;t
+              look up.
+            </AhrefsPanel>
+          ) : activation.domain ? (
             <DashboardBacklinks
               key={activation.domain}
               projectId={projectId}

@@ -38,6 +38,7 @@ import { KeywordsTab } from "@/client/features/domain/components/KeywordsTab";
 import { PagesTab } from "@/client/features/domain/components/PagesTab";
 import { ResultTabs } from "@/client/features/domain/components/ResultTabs";
 import { StartPanels } from "@/client/features/domain/components/StartPanels";
+import { DomainAhrefsNotice } from "@/client/features/ahrefs/AhrefsPageNotices";
 import {
   FailedMessage,
   LoadingPanels,
@@ -694,6 +695,10 @@ export function DomainOverviewPage({
           ) : null
         }
       >
+        <DomainAhrefsNotice
+          projectId={projectId}
+          target={hasLookup ? routeState.domain : null}
+        />
         {content}
       </PageFrame>
     </div>

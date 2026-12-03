@@ -1,3 +1,4 @@
+import { AuditAhrefsNotice } from "@/client/features/ahrefs/AhrefsPageNotices";
 import { useRef } from "react";
 import {
   ConfirmAction,
@@ -51,6 +52,7 @@ export function LaunchView({
         }
         band={<LaunchBar controller={controller} inputRef={inputRef} />}
       >
+        <AuditAhrefsNotice />
         <AuditsPanel
           projectId={projectId}
           historyQuery={controller.historyQuery}
