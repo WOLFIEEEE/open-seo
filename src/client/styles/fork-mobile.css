@@ -60,7 +60,7 @@
     overflow-wrap: anywhere;
   }
   /* Prompt Tracking clamps each question to two lines; show it all. */
-  .av-ptext {
+  .o-area-ai-visibility .av-ptext {
     display: block;
     -webkit-line-clamp: unset;
     line-clamp: none;
@@ -71,6 +71,7 @@
      the Search button don't fit on one line, the button moves to its own
      full-width line instead of being cut off at the panel edge. */
   .o-search-tools {
+    flex: 1 1 100%;
     flex-wrap: wrap;
     height: auto;
     min-width: 0;
