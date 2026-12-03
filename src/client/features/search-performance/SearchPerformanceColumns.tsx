@@ -94,7 +94,7 @@ export function dimensionColumns(
     {
       id: "key",
       header: dimension === "query" ? "Query" : "Page",
-      width: "minmax(140px, 1fr)",
+      width: "minmax(100px, 1fr)",
       cell: (row) =>
         dimension === "query" ? (
           <span className="sp-key" title={row.key}>
@@ -167,7 +167,7 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
     {
       id: "query",
       header: "Query",
-      width: "minmax(140px, 1fr)",
+      width: "minmax(100px, 1fr)",
       cell: (row) => (
         <span className="sp-key" title={row.query}>
           {row.query}
