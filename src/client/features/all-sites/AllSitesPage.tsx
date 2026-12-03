@@ -36,6 +36,7 @@ import { SITE_COLUMNS } from "./AllSitesTable";
 import { AllSitesAiSummary } from "./AllSitesAiSummary";
 import { AllSitesOverlap } from "./AllSitesOverlap";
 import { AllSitesQuickWins } from "./AllSitesQuickWins";
+import { AllSitesSiteCards } from "./AllSitesSiteCards";
 import { AllSitesSpend } from "./AllSitesSpend";
 import { useAllSitesRows } from "./useAllSitesRows";
 
@@ -123,18 +124,23 @@ export function AllSitesPage() {
               totalCount={projects.length}
             />
             <DashPanel id="all-sites-table" title="By site" wide>
-              <DataGrid
-                label="Search and traffic by site"
-                columns={SITE_COLUMNS}
-                rows={rows}
-                getRowId={(row) => row.project.id}
-                onRowOpen={(row) =>
-                  void navigate({
-                    to: "/p/$projectId",
-                    params: { projectId: row.project.id },
-                  })
-                }
-              />
+              <div className="md:hidden">
+                <AllSitesSiteCards rows={rows} />
+              </div>
+              <div className="max-md:hidden">
+                <DataGrid
+                  label="Search and traffic by site"
+                  columns={SITE_COLUMNS}
+                  rows={rows}
+                  getRowId={(row) => row.project.id}
+                  onRowOpen={(row) =>
+                    void navigate({
+                      to: "/p/$projectId",
+                      params: { projectId: row.project.id },
+                    })
+                  }
+                />
+              </div>
             </DashPanel>
             <AllSitesQuickWins rows={rows} />
             <AllSitesOverlap />

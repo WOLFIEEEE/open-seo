@@ -62,13 +62,13 @@ const COLUMNS: GridColumn<Overlap>[] = [
   {
     id: "query",
     header: "Search",
-    width: "minmax(180px, 1fr)",
+    width: "minmax(110px, 1fr)",
     cell: (overlap) => <span className="truncate">{overlap.query}</span>,
   },
   {
     id: "sites",
     header: "Sites (best position first)",
-    width: "minmax(260px, 2fr)",
+    width: "minmax(180px, 2fr)",
     cell: (overlap) => (
       <span className="truncate">
         {overlap.sites
@@ -86,6 +86,7 @@ const COLUMNS: GridColumn<Overlap>[] = [
     help: "Combined across the competing sites.",
     width: "110px",
     align: "end",
+    hideBelow: 520,
     cell: (overlap) => formatCount(overlap.impressions),
   },
 ];

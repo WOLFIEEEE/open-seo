@@ -36,4 +36,11 @@
     order: 5;
     flex-basis: 100%;
   }
+
+  /* Tables wider than the phone scroll sideways inside their panel instead
+     of spilling past its edge. */
+  .o-tbl {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
 }

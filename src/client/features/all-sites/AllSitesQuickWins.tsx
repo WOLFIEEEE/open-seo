@@ -62,7 +62,7 @@ const COLUMNS: GridColumn<QuickWin>[] = [
   {
     id: "query",
     header: "Search",
-    width: "minmax(180px, 1.4fr)",
+    width: "minmax(120px, 1.4fr)",
     cell: (win) => <span className="truncate">{win.query}</span>,
   },
   {
@@ -87,7 +87,7 @@ const COLUMNS: GridColumn<QuickWin>[] = [
   {
     id: "position",
     header: "Position",
-    width: "90px",
+    width: "76px",
     align: "end",
     cell: (win) => formatPosition(win.position),
   },
@@ -95,14 +95,15 @@ const COLUMNS: GridColumn<QuickWin>[] = [
     id: "impressions",
     header: "Impressions",
     help: "How often Google showed the page for this search in the period.",
-    width: "110px",
+    width: "100px",
     align: "end",
     cell: (win) => formatCount(win.impressions),
   },
   {
     id: "clicks",
     header: "Clicks",
-    width: "80px",
+    width: "70px",
+    hideBelow: 480,
     align: "end",
     cell: (win) => formatCount(win.clicks),
   },
