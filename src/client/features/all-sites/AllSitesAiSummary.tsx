@@ -66,7 +66,7 @@ export function AllSitesAiSummary() {
           : undefined
       }
       action={
-        <span className="flex items-center gap-2">
+        <span className="fork-dash-actions flex items-center gap-2">
           <Btn
             size="sm"
             variant="quiet"

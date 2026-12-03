@@ -1,0 +1,39 @@
+/* Our fork: phone fixes on top of the Optic styles. Kept in one file so
+   upstream changes to the Optic sheets merge cleanly. */
+@media (max-width: 767px) {
+  /* Overview panels (Prompt Tracking): the name gets its own line and the
+     period switch sits under it, instead of squeezing the name to "Doc…". */
+  .av-overview .o-ov-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .av-overview .o-ov-head h2 {
+    flex: 1 1 100%;
+  }
+  .av-overview .o-ov-head .o-grow {
+    display: none;
+  }
+
+  /* Metrics: two to a row, and the note under a value wraps instead of
+     running past the panel edge ("7% no earlier period"). */
+  .o-metrics {
+    gap: 16px 24px;
+  }
+  .o-metric dd {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .o-metric .o-u {
+    white-space: normal;
+  }
+
+  /* Dashboard panel heads: the meta line lines up with the title when there
+     is no source icon, and buttons go below the meta, not between. */
+  .o-area-dashboard .o-dash-head:not(:has(> .o-dash-src)) > .o-dash-meta {
+    margin-left: 0;
+  }
+  .o-area-dashboard .o-dash-head > .fork-dash-actions {
+    order: 5;
+    flex-basis: 100%;
+  }
+}

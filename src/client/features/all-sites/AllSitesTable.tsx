@@ -23,7 +23,7 @@ export const SITE_COLUMNS: GridColumn<SiteRow>[] = [
   {
     id: "site",
     header: "Site",
-    width: "minmax(180px, 1.4fr)",
+    width: "minmax(140px, 1.4fr)",
     cell: ({ project }) => (
       <span className="flex min-w-0 items-center gap-2">
         <DomainIcon domain={project.domain} name={project.name} />
@@ -41,7 +41,7 @@ export const SITE_COLUMNS: GridColumn<SiteRow>[] = [
   {
     id: "clicks",
     header: "Clicks",
-    width: "minmax(110px, 1fr)",
+    width: "minmax(120px, 1fr)",
     align: "end",
     cell: (row) =>
       searchCell(row, (report) => (

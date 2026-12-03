@@ -11,6 +11,7 @@ import {
 import { GscReEngagementModal } from "@/client/features/gsc/GscReEngagementModal";
 import { OpticFinish } from "@/client/features/optic/OpticFinish";
 import { Sidebar } from "@/client/components/Sidebar";
+import { MobileBottomNav } from "@/client/layout/MobileBottomNav";
 import { BILLING_ROUTE } from "@/shared/billing";
 import { getSeoApiKeyStatus } from "@/serverFunctions/config";
 import { getLastProjectId } from "@/client/lib/active-project";
@@ -126,6 +127,7 @@ export function AuthenticatedAppLayout({
         <LegacyDockerBanner />
         {banner}
         <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+        <MobileBottomNav projectId={sidebarProjectId} />
       </SidebarInset>
 
       {showMissingSeoApiKeyModal ? (
@@ -146,7 +148,7 @@ export function AuthenticatedAppLayout({
 
 function MobileTopBar() {
   return (
-    <div className="flex shrink-0 items-center gap-1 border-b border-border bg-card px-2 py-1.5 md:hidden">
+    <div className="flex shrink-0 items-center gap-1 border-b border-border bg-card px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 md:hidden">
       <SidebarTrigger aria-label="Toggle sidebar" />
       <Link to="/" className="ml-1 font-semibold text-foreground">
         {APP_NAME}
