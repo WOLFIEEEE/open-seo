@@ -13,6 +13,11 @@
 import { Parser } from "htmlparser2";
 import { normalizeUrl, isSameOrigin } from "./url-utils";
 import type { PageAnalysis, PageLink } from "./types";
+import {
+  UNLABELED_EXEMPT_INPUT_TYPES,
+  hasOwnName,
+  type OpenNamed,
+} from "./page-accessibility";
 
 const SKIPPED_LINK_PROTOCOLS = /^(javascript:|mailto:|tel:|#)/;
 /** Subtrees whose text is not visible content. */
@@ -107,30 +112,6 @@ function countWords(text: string): number {
   return count;
 }
 
-// Our fork: inputs that need a label (hidden and button-like ones don't).
-const UNLABELED_EXEMPT_INPUT_TYPES = new Set([
-  "hidden",
-  "submit",
-  "button",
-  "reset",
-  "image",
-]);
-
-/** An element whose accessible name we're collecting (a link or a button). */
-interface OpenNamed {
-  tag: "a" | "button";
-  named: boolean;
-  text: string[];
-}
-
-function hasOwnName(attribs: Record<string, string>) {
-  return Boolean(
-    attribs["aria-label"]?.trim() ||
-    attribs["aria-labelledby"]?.trim() ||
-    attribs["title"]?.trim(),
-  );
-}
-
 interface OpenAnchor {
   href: string;
   rel: string;
@@ -176,6 +157,7 @@ export function analyzeHtml(
   let labelDepth = 0;
   const labelFor = new Set<string>();
   const fieldsNeedingLabel: Array<string | null> = [];
+  const buttonsNeedingLabel: string[] = [];
   let unlabeledFields = 0;
   let emptyLinks = 0;
   let emptyButtons = 0;
@@ -187,6 +169,7 @@ export function analyzeHtml(
     const [item] = openNamed.splice(index, 1);
     if (item.named || item.text.join("").trim()) return;
     if (tag === "a") emptyLinks += 1;
+    else if (item.id) buttonsNeedingLabel.push(item.id);
     else emptyButtons += 1;
   };
   const linksByTarget = new Map<string, PageLink>();
@@ -293,8 +276,9 @@ export function analyzeHtml(
       case "button":
         openNamed.push({
           tag: "button",
-          named: hasOwnName(attribs),
+          named: hasOwnName(attribs) || labelDepth > 0,
           text: [],
+          id: attribs["id"],
         });
         break;
       case "img":
@@ -426,6 +410,9 @@ export function analyzeHtml(
 
   for (const id of fieldsNeedingLabel) {
     if (!id || !labelFor.has(id)) unlabeledFields += 1;
+  }
+  for (const id of buttonsNeedingLabel) {
+    if (!labelFor.has(id)) emptyButtons += 1;
   }
 
   const rawText = (sawBody ? bodyParts : fallbackParts).join("");
