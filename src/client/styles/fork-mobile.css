@@ -54,7 +54,7 @@
   }
   .o-row > .o-cell,
   .o-row > .o-cell *,
-  .o-tile-main > * {
+  .o-tile .o-tile-main > * {
     white-space: normal;
     text-overflow: clip;
     overflow-wrap: anywhere;
