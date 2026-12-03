@@ -43,4 +43,52 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
   }
+
+  /* Table text wraps onto more lines instead of ending in "…", so searches,
+     page paths and site names stay readable on a phone. */
+  .o-row {
+    height: auto;
+    min-height: var(--o-row);
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .o-row > .o-cell,
+  .o-row > .o-cell *,
+  .o-tile-main > * {
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+  /* Prompt Tracking clamps each question to two lines; show it all. */
+  .av-ptext {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+    overflow: visible;
+  }
+
+  /* Search bars (Domain Overview, Keyword Research): when the options and
+     the Search button don't fit on one line, the button moves to its own
+     full-width line instead of being cut off at the panel edge. */
+  .o-search-tools {
+    flex-wrap: wrap;
+    height: auto;
+    min-width: 0;
+    row-gap: 4px;
+  }
+  .o-search-tools .o-btn-primary {
+    flex: 1 0 auto;
+  }
+
+  /* Dashboard lists (new keywords, new backlinks) wrap the same way. */
+  .o-area-dashboard .o-dash-list > li:not(.o-dash-list-head) {
+    height: auto;
+    min-height: 36px;
+    padding: 6px 0;
+  }
+  .o-area-dashboard :is(.o-dash-kw, .o-dash-anchor) {
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
 }
